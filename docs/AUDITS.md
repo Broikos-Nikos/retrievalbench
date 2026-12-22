@@ -36,3 +36,17 @@ kept here because commit messages cite them like any other.
 | `RSEAL-F1` | low | fixed, tick 192 | The page says the work happens in your browser and nothing enforces it |
 | `RTAP-F1` | low | fixed, tick 233 | Controls shorter than 24 pixels at a phone width |
 | `RFF-F1` | low | fixed, tick 226 | npm run capture resolves ffmpeg off PATH and asks for it only after the browser has launched |
+
+## Borrowed method, 2026-12-22: a gate's own summary was a claim nobody checked
+
+94 single edits to `src/lib/retrieval.mjs`, run against `npm run check`. **51 caught, 54%.** The survivors clustered in one place: the BM25 arithmetic itself, the idf constants, the length saturation, and the rounding.
+
+| id | severity | status | what |
+|---|---|---|---|
+| `RBMUT-F1` | **medium** | fixed, tick 246 | `check:index` closed with "every chunk, ranking and score recomputes from the hashed corpus" and never compared a score, because no score was committed for it to compare. The page prints one: `h.score.toFixed(2)` puts a BM25 score in the results table a reader reads. So every change to the scoring that left the ranking alone passed every gate, and the reader would see different numbers with nothing to notice. The score is committed beside the chunk it belongs to now, 1,152 of them, and compared per query. Three edits that survived the campaign fail: the idf constant moving 0.5 to 1.5 gives 37.719 against a committed 37.476, the rounding moving to four places gives 19.0417 against 19.042, and `k1 + 1` to `k1 - 1` gives 3.407 against 37.476. |
+
+### What the other survivors are, and why they are not gaps
+
+The coverage figures this project leads with are about **which** chunk comes back, not what it scored: a span is inside the retrieved chunk or it is not. Score arithmetic reaches those figures only through the ranking, so an edit that changes every score and reorders nothing is invisible to them, correctly. It stopped being invisible altogether once the score itself was committed, which is the cheapest possible version of this gate and the reason the finding above was worth having rather than filing as noise.
+
+`check:index` was already recomputing all 1,152 rows from the hashed corpus, which is why 51 of 94 died. The gap was never the method; it was one sentence claiming a fourth thing the loop above it did not do.

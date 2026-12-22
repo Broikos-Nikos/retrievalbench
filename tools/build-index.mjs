@@ -120,7 +120,19 @@ for (const [lang, articles] of byLang) {
         const found = search(text, TOP)
         const top = chunks[found[0]?.i]
         const cov = coverage(top, q)
-        result.by[policy][family] = { top: found[0]?.i ?? -1, ...cov }
+        /*
+         * The score goes in beside the chunk it belongs to.
+         *
+         * It used to be dropped here, and the page prints it: `h.score.toFixed(2)`
+         * puts a BM25 score in the results table a reader reads. A mutation
+         * campaign on 2026-12-22 changed the idf constants, the saturation
+         * arithmetic and the rounding in `src/lib/retrieval.mjs`, and every one
+         * of those edits survived `npm run check`, because nothing committed a
+         * score and so nothing could compare one. `check:index` closed with the
+         * sentence "every chunk, ranking and score recomputes from the hashed
+         * corpus" while checking coverage and never a score.
+         */
+        result.by[policy][family] = { top: found[0]?.i ?? -1, score: found[0]?.score ?? null, ...cov }
       }
     }
     return result

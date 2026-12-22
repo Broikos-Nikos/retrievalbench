@@ -1,10 +1,11 @@
 {
-  "recorded": "2026-09-24",
+  "recorded": "2026-12-22",
+  "ffmpeg": "8.1.2-essentials_build-www.gyan.dev",
   "fps": 8,
   "width": 880,
   "crop": "crop=1280:450:0:83",
-  "seconds": 7.6,
-  "bytes": 567323,
+  "seconds": 7.7,
+  "bytes": 737439,
   "looked": {
     "policy": "fixed",
     "lang": "en",

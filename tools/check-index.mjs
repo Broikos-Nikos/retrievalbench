@@ -89,10 +89,21 @@ for (const l of d.languages) {
         const top = chunks[found[0]?.i]
         const cov = coverage(top, { article: row.article, at: row.at, length: row.length })
         const committed = row.by[policy][family]
-        for (const k of ['fraction', 'insideChars', 'lostChars', 'lostBefore', 'lostAfter']) {
-          if (cov[k] !== committed[k]) {
+        /*
+         * The score is compared too, because the page prints it.
+         *
+         * Until 2026-12-22 this loop checked coverage and the line at the end
+         * of this file said "every chunk, ranking and score recomputes". The
+         * score was never committed and never compared, so every change to the
+         * BM25 arithmetic that left the ranking alone passed: the idf constants,
+         * the length saturation, and the rounding. A gate's own summary is a
+         * claim like any other.
+         */
+        const recomputed = { ...cov, top: found[0]?.i ?? -1, score: found[0]?.score ?? null }
+        for (const k of ['fraction', 'insideChars', 'lostChars', 'lostBefore', 'lostAfter', 'top', 'score']) {
+          if (recomputed[k] !== committed[k]) {
             fail(
-              `${l.lang} query ${i} under ${policy}, ${family}: ${k} is ${committed[k]} and recomputes to ${cov[k]}`,
+              `${l.lang} query ${i} under ${policy}, ${family}: ${k} is ${committed[k]} and recomputes to ${recomputed[k]}`,
               'The page draws the committed span, so this is a marked passage in the wrong place.',
             )
             /* One is enough. 1,152 of the same message is not more evidence. */
