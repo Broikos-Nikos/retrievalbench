@@ -21,6 +21,7 @@ const root = resolve(dirname(fileURLToPath(import.meta.url)), '..')
 const corpusBytes = readFileSync(resolve(root, 'data/corpus.json'))
 const corpus = JSON.parse(corpusBytes.toString('utf8'))
 const d = JSON.parse(readFileSync(resolve(root, 'src/generated/retrieval.json'), 'utf8'))
+const rankedOracle = JSON.parse(readFileSync(resolve(root, 'docs/ranked.json'), 'utf8'))
 
 let failed = 0
 const fail = (what, detail) => {
@@ -100,6 +101,27 @@ for (const l of d.languages) {
          * claim like any other.
          */
         const recomputed = { ...cov, top: found[0]?.i ?? -1, score: found[0]?.score ?? null }
+
+        /*
+         * The whole ranked list, because the page prints `settings.top` rows of
+         * it and only `found[0]` was ever held. D24-R1, the auditor on
+         * 2026-12-24: ranks 2 and 3 swapped, or four rows under a heading that
+         * says five, passed every gate here and check:page, which prints the
+         * list to prove the hits landed. The oracle is docs/ranked.json, which
+         * the page does not import.
+         */
+        const key = `${l.lang} ${i} ${policy} ${family}`
+        const wantRanked = found.map((h) => `${h.i}:${h.score}`).join(' ')
+        if (rankedOracle[key] === undefined) {
+          fail(`docs/ranked.json has no ranked list for ${key}`, 'Run npm run build:index.')
+          finish()
+        } else if (rankedOracle[key] !== wantRanked) {
+          fail(
+            `${key}: the committed ranked list is ${rankedOracle[key]} and recomputes to ${wantRanked}`,
+            'The page prints this list, so a rank that moved is a row a reader is shown in the wrong order.',
+          )
+          finish()
+        }
         for (const k of ['fraction', 'insideChars', 'lostChars', 'lostBefore', 'lostAfter', 'top', 'score']) {
           if (recomputed[k] !== committed[k]) {
             fail(

@@ -51,6 +51,17 @@ const corpus = JSON.parse(corpusBytes.toString('utf8'))
 /** What `chunkline`'s 512 token chunk measured as on this prose, in characters. */
 const TARGET = 2084
 const TOP = 5
+
+/*
+ * Every rank the page prints, keyed by language, query, policy and family.
+ *
+ * In its own file, not in `src/generated/retrieval.json`, because that one is
+ * imported by the page and this is an oracle for a gate. Measured when it was
+ * briefly in there: the shipped bundle went from 246,677 bytes to 323,200, and
+ * 42 KB gzipped to 70 KB, which is 28 KB on every visit to carry something no
+ * visitor reads. D24-R1 asked for the ranks to be held, not shipped.
+ */
+const ranked = {}
 const PER_ARTICLE = 24
 
 /** A visitor types a handful of words, not a sentence. */
@@ -108,7 +119,7 @@ for (const [lang, articles] of byLang) {
   allChunks[lang] = Object.fromEntries(POLICIES.map((p) => [p, built[p].chunks.map(({ article, start, end }) => ({ article, start, end }))]))
 
   const queries = articles.flatMap(queriesFor)
-  const rows = queries.map((q) => {
+  const rows = queries.map((q, qi) => {
     const result = { article: q.article, at: q.at, length: q.length, by: {} }
     for (const policy of POLICIES) {
       const { chunks, search } = built[policy]
@@ -132,7 +143,15 @@ for (const [lang, articles] of byLang) {
          * sentence "every chunk, ranking and score recomputes from the hashed
          * corpus" while checking coverage and never a score.
          */
+        /*
+         * And every rank the page prints, not only the first. D24-R1, the
+         * auditor on 2026-12-24: the table shows `settings.top` rows and only
+         * `found[0]` was committed, so ranks 2 and 3 swapped, or four rows
+         * under a heading that says five, passed every gate and check:page,
+         * which prints the ranked list to prove the hits landed.
+         */
         result.by[policy][family] = { top: found[0]?.i ?? -1, score: found[0]?.score ?? null, ...cov }
+        ranked[`${lang} ${qi} ${policy} ${family}`] = found.map((h) => `${h.i}:${h.score}`).join(' ')
       }
     }
     return result
@@ -227,8 +246,10 @@ out.verdict = {
 }
 
 writeFileSync(resolve(root, 'src/generated/retrieval.json'), JSON.stringify(out, null, 2) + String.fromCharCode(10))
+writeFileSync(resolve(root, 'docs/ranked.json'), JSON.stringify(ranked, null, 1) + String.fromCharCode(10))
 
 console.log(`${out.source.articles} articles, ${out.source.characters.toLocaleString('en-US')} characters, ${(out.source.gzippedBytes / 1024).toFixed(0)} KB gzipped`)
+console.log(`${Object.keys(ranked).length} ranked lists in docs/ranked.json, every rank the page prints`)
 console.log(`chunks of about ${TARGET} characters, BM25 k1 ${out.settings.bm25.k1} b ${out.settings.bm25.b}, top ${TOP}`)
 for (const l of languages) {
   console.log()

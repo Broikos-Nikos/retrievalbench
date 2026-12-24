@@ -1,5 +1,5 @@
 {
-  "built": "2026-12-22",
+  "built": "2026-12-24",
   "source": {
     "what": "chunkline's frozen Wikipedia corpus, English and Greek, with each article's revision id",
     "file": "data/corpus.json",

@@ -5,7 +5,7 @@ Commit messages cite identifiers like `RCON-F1`. This is what they refer to.
 No audit pass has been run against this project yet. Every finding here was
 raised by a sweep of a class found in another project in the same workspace.
 
-**15 findings, 11 closed, 4 open**.
+**17 findings, 13 closed, 4 open**.
 
 Held to the workspace queue this project is built from by
 `tools/check-audit-status.mjs`, which fails if a row here says anything the
@@ -50,3 +50,10 @@ kept here because commit messages cite them like any other.
 The coverage figures this project leads with are about **which** chunk comes back, not what it scored: a span is inside the retrieved chunk or it is not. Score arithmetic reaches those figures only through the ranking, so an edit that changes every score and reorders nothing is invisible to them, correctly. It stopped being invisible altogether once the score itself was committed, which is the cheapest possible version of this gate and the reason the finding above was worth having rather than filing as noise.
 
 `check:index` was already recomputing all 1,152 rows from the hashed corpus, which is why 51 of 94 died. The gap was never the method; it was one sentence claiming a fourth thing the loop above it did not do.
+
+## Auditor, 2026-12-24: the table prints five ranks and one was held
+
+| id | severity | status | what |
+|---|---|---|---|
+| `RBMUT-F2` | **medium** | fixed, tick 247 | `RBMUT-F1` committed the top hit's score and compared it, and the page prints `settings.top` rows. So ranks 2 and 3 swapped, or four rows under a heading that says five, passed every gate here and `check:page`, which prints the ranked list to prove the hits landed. Every rank the page prints is committed now, in `docs/ranked.json`, and compared. Both breaks proven. |
+| `RBMUT-F3` | note | fixed, tick 247 | The ranks went into `src/generated/retrieval.json` first, which the page imports: measured, the shipped bundle went from 246,677 bytes to 323,200 and from 42 KB gzipped to 70 KB, which is 28 KB on every visit to carry an oracle no visitor reads. Moved to a file the page does not import, and the bundle is byte for byte what it was. A gate's evidence does not belong in the download. |
