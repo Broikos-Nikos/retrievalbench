@@ -45,6 +45,8 @@ kept here because commit messages cite them like any other.
 
 94 single edits to `src/lib/retrieval.mjs`, run against `npm run check`. **51 caught, 54%.** The survivors clustered in one place: the BM25 arithmetic itself, the idf constants, the length saturation, and the rounding.
 
+1 finding, 1 closed.
+
 | id | severity | status | what |
 |---|---|---|---|
 | `RBMUT-F1` | **medium** | fixed, tick 246 | `check:index` closed with "every chunk, ranking and score recomputes from the hashed corpus" and never compared a score, because no score was committed for it to compare. The page prints one: `h.score.toFixed(2)` puts a BM25 score in the results table a reader reads. So every change to the scoring that left the ranking alone passed every gate, and the reader would see different numbers with nothing to notice. The score is committed beside the chunk it belongs to now, 1,152 of them, and compared per query. Three edits that survived the campaign fail: the idf constant moving 0.5 to 1.5 gives 37.719 against a committed 37.476, the rounding moving to four places gives 19.0417 against 19.042, and `k1 + 1` to `k1 - 1` gives 3.407 against 37.476. |
@@ -56,6 +58,8 @@ The coverage figures this project leads with are about **which** chunk comes bac
 `check:index` was already recomputing all 1,152 rows from the hashed corpus, which is why 51 of 94 died. The gap was never the method; it was one sentence claiming a fourth thing the loop above it did not do.
 
 ## Auditor, 2026-12-24: the table prints five ranks and one was held
+
+2 findings, 2 closed.
 
 | id | severity | status | what |
 |---|---|---|---|
