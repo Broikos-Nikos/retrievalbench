@@ -2,10 +2,13 @@
 
 Commit messages cite identifiers like `RCON-F1`. This is what they refer to.
 
-No audit pass has been run against this project yet. Every finding here was
-raised by a sweep of a class found in another project in the same workspace.
+No perspective pass has been run against this project: none of the lenses the
+audit lists in this workspace are named after. The findings here were produced
+by three other things: a class swept from another project, a method borrowed
+from outside, and the auditor reading a change before it shipped.
 
-**17 findings, 13 closed, 4 open**.
+**18 findings, 14 closed, 4 open**, across one sweep, one borrowed method campaign
+and one auditor pass.
 
 Held to the workspace queue this project is built from by
 `tools/check-audit-status.mjs`, which fails if a row here says anything the
@@ -17,10 +20,11 @@ Not a perspective and not an agent. Findings raised against this project while
 a class found somewhere else in the workspace was being swept across all eight,
 kept here because commit messages cite them like any other.
 
-15 findings, 11 closed.
+16 findings, 12 closed.
 
 | id | severity | status | finding |
 |---|---|---|---|
+| `RHDR-F1` | low | fixed, tick 260 | The audit list opened by saying no audit pass had been run against this project, above the sections recording the borrowed method campaign and the auditor's own pass. The header now says what produced the findings, and counts those. Found by the auditor on `evalkit` and `gatewaylab` and swept: four audit lists carried the sentence and no other one does. |
 | `RCAP-F1` | medium | fixed, tick 226 | capture.mjs hands the committed GIF to ffmpeg, and never asks whether ffmpeg is installed |
 | `RTBL-F1` | medium | fixed, tick 198 | The leaderboard is 77 pixels wider than its column at 320 and nothing in this project looks below 390 |
 | `RMKP-F1` | medium | fixed, tick 202 | A title out of the fetched corpus is handed to innerHTML, and creates the element it describes |
