@@ -7,7 +7,7 @@ audit lists in this workspace are named after. The findings here were produced
 by three other things: a class swept from another project, a method borrowed
 from outside, and the auditor reading a change before it shipped.
 
-**18 findings, 14 closed, 4 open**, across one sweep, one borrowed method campaign
+**20 findings, 18 closed, 2 open**, across one sweep, one borrowed method campaign
 and one auditor pass.
 
 Held to the workspace queue this project is built from by
@@ -20,7 +20,7 @@ Not a perspective and not an agent. Findings raised against this project while
 a class found somewhere else in the workspace was being swept across all eight,
 kept here because commit messages cite them like any other.
 
-16 findings, 12 closed.
+16 findings, 14 closed.
 
 | id | severity | status | finding |
 |---|---|---|---|
@@ -61,3 +61,11 @@ The coverage figures this project leads with are about **which** chunk comes bac
 |---|---|---|---|
 | `RBMUT-F2` | **medium** | fixed, tick 247 | `RBMUT-F1` committed the top hit's score and compared it, and the page prints `settings.top` rows. So ranks 2 and 3 swapped, or four rows under a heading that says five, passed every gate here and `check:page`, which prints the ranked list to prove the hits landed. Every rank the page prints is committed now, in `docs/ranked.json`, and compared. Both breaks proven. |
 | `RBMUT-F3` | note | fixed, tick 247 | The ranks went into `src/generated/retrieval.json` first, which the page imports: measured, the shipped bundle went from 246,677 bytes to 323,200 and from 42 KB gzipped to 70 KB, which is 28 KB on every visit to carry an oracle no visitor reads. Moved to a file the page does not import, and the bundle is byte for byte what it was. A gate's evidence does not belong in the download. |
+
+## Auditor round 6, 2026-12-25: every count disagreed with its own rows
+
+1 finding, 1 closed.
+
+| id | severity | status | finding |
+|---|---|---|---|
+| `RCNT-F1` | low | fixed, tick 262 | The header said 18 findings, 14 closed, 4 open and the rows under it were 19, 17 closed and 2 open, and the section counts were out as well. Every count here was prose nobody read: `check-audit-status` matched each row to the queue and never looked at the sentence above them. Found by the auditor across six published lists at once, none of which agreed with itself. The gate computes every count from the rows it stands over now, and fails on a header off by one, a section count off by one, and a row moved between sections. |
