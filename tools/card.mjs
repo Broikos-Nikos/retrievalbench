@@ -86,8 +86,27 @@ try {
 
   const seen = await page.evaluate(() => {
     const head = (k) => document.querySelector(`meta[property="${k}"], meta[name="${k}"]`)?.content ?? ''
-    const rgb = getComputedStyle(document.body).backgroundColor
-    const hex = rgb.match(/\d+/g)?.slice(0, 3).map((n) => Number(n).toString(16).padStart(2, '0')).join('') ?? ''
+    /*
+     * WCOL-F1. Alpha 0 is no paint at all, so the body hands the question to
+     * the root element, and taking the first three numbers of rgba(0, 0, 0, 0)
+     * would otherwise record black for a page that is white. An alpha between
+     * 0 and 1 is a blend, and a browser that answers in oklch() is not three
+     * channels of anything: both are recorded as the string the browser gave,
+     * which tools/check-head.mjs then fails on, loudly, instead of agreeing
+     * with a theme-color by accident.
+     */
+    const painted = (el) => {
+      const v = getComputedStyle(el).backgroundColor
+      const n = v.match(/[\d.]+/g) ?? []
+      if (n.length === 4 && Number(n[3]) === 0) return null
+      return v
+    }
+    const rgb = painted(document.body) ?? painted(document.documentElement) ?? 'transparent'
+    const parts = /^rgba?\(/.test(rgb) ? (rgb.match(/[\d.]+/g) ?? []) : []
+    const opaque = parts.length === 3 || (parts.length === 4 && Number(parts[3]) === 1)
+    const hex = opaque
+      ? parts.slice(0, 3).map((n) => Math.round(Number(n)).toString(16).padStart(2, '0')).join('')
+      : ''
     return {
       title: document.title,
       background: hex ? `#${hex}` : rgb,
